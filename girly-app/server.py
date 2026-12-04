@@ -11,7 +11,12 @@ process, so a single command starts everything:
 Environment variables (all optional):
     GIRLY_ADDR       bind address, e.g. ":8080" or "0.0.0.0:8080" (default ":8080")
     PORT             bind port when GIRLY_ADDR is unset (Render sets this)
-    GIRLY_DATA       path to the JSON store (default data/girly.json)
+    GIRLY_DATA       path to a legacy JSON store to import on first run
+                     (default data/girly.json)
+    GIRLY_MONGO_URI  MongoDB connection string
+                     (default "mongodb://localhost:27017"; Atlas looks like
+                     "mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/")
+    GIRLY_MONGO_DB   MongoDB database name (default "girly")
     GIRLY_WEB        frontend root (default web/)
     GIRLY_ASSISTANT  companion service URL (default http://127.0.0.1:3000)
 
@@ -252,8 +257,8 @@ def start_companion():
 
 
 def main():
-    # Defaults are relative to the working directory; override with env vars
-    # if needed.
+    # .env (if present) is loaded by store.py at import; defaults are
+    # relative to the working directory; override with env vars if needed.
     data_path = os.environ.get("GIRLY_DATA", "data/girly.json")
     data_dir = os.path.dirname(data_path) or "."
     try:
@@ -261,6 +266,10 @@ def main():
         store = Store.load(data_path)
     except OSError as err:
         print("[girly] could not load store:", err)
+        sys.exit(1)
+    except Exception as err:
+        print("[girly] could not connect to MongoDB:", err)
+        print("[girly] check GIRLY_MONGO_URI in .env (or the environment) and your Atlas network access settings.")
         sys.exit(1)
 
     web_root = os.environ.get("GIRLY_WEB", "web")

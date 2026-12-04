@@ -157,17 +157,22 @@ class StoreTests(unittest.TestCase):
                 "period_length": 5,
             }
             store.add_user(user)
+            try:
+                store.upsert_log(user["id"], day_log("2026-01-05", "medium", moods=["Tired"]))
+                store.upsert_log(user["id"], day_log("2026-01-05", symptoms=["Cramps"]))
 
-            store.upsert_log(user["id"], day_log("2026-01-05", "medium", moods=["Tired"]))
-            store.upsert_log(user["id"], day_log("2026-01-05", symptoms=["Cramps"]))
-
-            got = store.user_by_id(user["id"])
-            self.assertIsNotNone(got, "user vanished")
-            log = got["logs"][0]
-            self.assertEqual(log.get("flow"), "medium")
-            self.assertEqual(len(log.get("moods", [])), 1)
-            self.assertEqual(len(log.get("symptoms", [])), 1)
-            self.assertEqual(len(got["logs"]), 1)
+                got = store.user_by_id(user["id"])
+                self.assertIsNotNone(got, "user vanished")
+                log = next(l for l in got["logs"] if l.get("date") == "2026-01-05")
+                self.assertEqual(log.get("flow"), "medium")
+                self.assertEqual(len(log.get("moods", [])), 1)
+                self.assertEqual(len(log.get("symptoms", [])), 1)
+                self.assertEqual(
+                    len([l for l in got["logs"] if l.get("date") == "2026-01-05"]), 1
+                )
+            finally:
+                # the store is persistent (MongoDB) — don't leave test data behind
+                store.delete_user(user["id"])
 
 
 if __name__ == "__main__":

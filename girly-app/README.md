@@ -2,12 +2,18 @@
 
 A private, reassuring cycle companion built from the Stitch design export
 (`../stitch_girly_menstrual_cycle_tracker/`) with **Python, JavaScript, CSS
-and HTML** — no frameworks, no external dependencies (standard library only).
+and HTML** — no frameworks. Data lives in **MongoDB** (Atlas or local); the
+only Python dependency is `pymongo`.
 
 ## Quick start
 
 ```bash
 cd girly-app
+pip3 install --user pymongo          # one-time dependency
+
+# point at your MongoDB (Atlas or local)
+export GIRLY_MONGO_URI="mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/"
+
 python3 server.py
 ```
 
@@ -75,7 +81,7 @@ girly-app/
 │   ├── css/girly.css     # design system (tokens, pills, cards, dark mode)
 │   ├── js/*.js           # vanilla JS per page + shared helpers
 │   └── assets/logo.svg
-├── data/girly.json       # created & seeded automatically on first run
+├── data/girly.json       # legacy JSON store — imported into MongoDB on first run
 └── PROGRESS.md           # build progress tracker
 ```
 
@@ -91,9 +97,10 @@ girly-app/
 
 ## Privacy
 
-All data lives in a single local JSON file (`data/girly.json`). Passwords are
-hashed with PBKDF2-SHA256 (12,000 iterations). Sessions are HttpOnly cookies.
-Delete the data file + restart to reset everything.
+All data lives in MongoDB (configured via `GIRLY_MONGO_URI` /
+`GIRLY_MONGO_DB`, default database `girly`). An existing `data/girly.json`
+is imported automatically on first run. Passwords are hashed with
+PBKDF2-SHA256 (12,000 iterations). Sessions are HttpOnly cookies.
 
 *Girly gives estimates based on learned cycle patterns and is not medical
 advice.*

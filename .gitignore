@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+
+# secrets — never commit
+girly-app/.env
+.env

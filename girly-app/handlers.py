@@ -453,8 +453,8 @@ class App:
                         "status": "running" if python_up else "offline",
                     },
                     {
-                        "name": "JSON Persistent Store",
-                        "detail": "data/girly.json · PBKDF2 credentials",
+                        "name": "MongoDB Persistent Store",
+                        "detail": f"{os.environ.get('GIRLY_MONGO_DB', 'girly')} · PBKDF2 credentials",
                         "status": "running",
                     },
                 ],
