@@ -264,6 +264,8 @@ def main():
     try:
         os.makedirs(data_dir, exist_ok=True)
         store = Store.load(data_path)
+        print("[girly] MongoDB connected successfully!", flush=True)
+        print(f"[girly] Database: {store.db_name}", flush=True)
     except OSError as err:
         print("[girly] could not load store:", err)
         sys.exit(1)
