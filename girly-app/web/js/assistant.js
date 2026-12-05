@@ -7,7 +7,7 @@ let ctxInfo = { name: "there", cycle_day: null, phase_label: "" };
 document.addEventListener("DOMContentLoaded", async () => {
   const me = await Girly.requireAuth();
   if (!me) return;
-  Girly.mountChrome({ active: "assistant", name: me.user.name, avatar: me.user.avatar });
+  Girly.mountChrome({ active: "assistant", name: me.user.name, avatar: me.user.avatar, user: me });
 
   ctxInfo.name = me.user.name.split(" ")[0];
   const c = me.cycle;

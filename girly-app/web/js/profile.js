@@ -3,7 +3,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const me = await Girly.requireAuth();
   if (!me) return;
-  Girly.mountChrome({ active: "profile", name: me.user.name, avatar: me.user.avatar });
+  Girly.mountChrome({ active: "profile", name: me.user.name, avatar: me.user.avatar, user: me });
 
   const user = me.user;
 
@@ -79,7 +79,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       user.avatar = res.avatar;
       renderAvatar();
-      Girly.mountChrome({ active: "profile", name: user.name, avatar: user.avatar });
+      Girly.mountChrome({ active: "profile", name: user.name, avatar: user.avatar, user: user });
       Girly.toast("Profile picture updated 💜", "favorite");
     } catch (e) {
       Girly.toast(e.message, "error");
